@@ -1,0 +1,39 @@
+%%{init: {'theme':'base','themeVariables':{ 'primaryColor':'#f1f5f9','primaryBorderColor':'#334155','primaryTextColor':'#0f172a','lineColor':'#334155','tertiaryColor':'#e2e8f0','noteBkgColor':'#e2e8f0','noteTextColor':'#0f172a'}}}%%
+sequenceDiagram
+  participant User
+  participant Home as Home Screen
+  participant Rec as Recording Screen
+  participant CPU as VideoProcessor (CPU/TFLite)
+  participant GPU as LluviaVideoProcessor (GPU)
+  participant Repo as RecordingRepository
+  participant Res as Results Screen
+
+  User->>Home: Start New Assessment / Pick Video
+  Home->>CPU: process(uri)
+  CPU-->>Home: cpuOut
+  Home->>GPU: processAsync(activity, cpuOut)
+  GPU-->>Home: onCompleted(outFile)
+  Home->>Repo: set lastProcessedVideoUri & lastGpuProcessedVideoUri
+  Home->>Res: Navigate to Results
+
+  User->>Rec: Record Video (Full screen)
+  Rec->>Repo: lastRecordedVideoUri = savedUri
+  Rec->>Rec: Face mosaic (background) → preview only
+  User->>Rec: Process
+  Rec->>CPU: process(lastRecordedVideoUri)
+  CPU-->>Rec: cpuOut
+  Rec->>GPU: processAsync(activity, cpuOut)
+  GPU-->>Rec: onCompleted(outFile)
+  Rec->>Repo: set lastProcessedVideoUri & lastGpuProcessedVideoUri
+  Rec->>Res: Navigate to Results
+
+  Res->>Repo: read lastProcessedVideoUri
+  Res->>Res: Show video player (if exists)
+  User->>Res: Full Report
+  Res->>Motion: computeMotionSeries(uri)
+  Motion-->>Res: values + fps
+  Res->>Motion: analyzeBreathing(values,fps) + renderMotionChart
+  Motion-->>Res: peaks + BR + chart bitmap
+  Res-->>User: Show motion chart dialog
+
+

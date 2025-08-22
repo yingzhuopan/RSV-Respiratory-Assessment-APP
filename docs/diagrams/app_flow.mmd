@@ -1,0 +1,45 @@
+%%{init: {'theme':'base','themeVariables':{ 'primaryColor':'#f1f5f9','primaryBorderColor':'#334155','primaryTextColor':'#0f172a','lineColor':'#334155','tertiaryColor':'#e2e8f0','noteBkgColor':'#e2e8f0','noteTextColor':'#0f172a'}}}%%
+graph TD
+  A["App Launch (MainActivity)"] --> B["Bottom Navigation"]
+  subgraph BOTTOM_NAV["Bottom Nav Tabs"]
+    H["Home (RSVHomeScreen)"]
+    S["Assessment"]
+    V["Video Recording"]
+    R["Results"]
+    P["Past Records"]
+  end
+
+  H --> H1["Start New Assessment"] --> H2["Pick Video (gallery)"] --> H3["CPU Process (VideoProcessor)"] --> H4["GPU Process (LluviaVideoProcessor)"] --> D["Save URIs → RecordingRepository"] --> R
+  H -.->|"View Past Records"| P
+
+  S --> S1["Fill Patient Info"] --> V
+
+  subgraph RECORDING_FLOW["Video Recording Flow"]
+    V --> V1["Record Video → lastRecordedVideoUri"]
+    V --> V2["Face Mosaic (bg task) → preview only"]
+    V --> V3["Process button"] --> V4["CPU Process"] --> V5["GPU Process"] --> D
+    V5 -.->|"onError: set GPU URIs null"| R
+  end
+
+  subgraph STORE["Data Store"]
+    D1["RecordingRepository\n- lastRecordedVideoUri\n- lastProcessedVideoUri (GPU)\n- lastCpuProcessedVideoUri\n- lastGpuProcessedVideoUri"]
+  end
+
+  D --> D1
+  D1 --> R
+
+  R --> R1["Processed Video Player (GPU)"]
+  R --> R2["Full Report → MotionAnalysis.computeMotionSeries + renderMotionChart"]
+
+  P --> P1["Search & Filter"] --> P2["View Details"] --> RD["RecordDetailScreen"]
+
+  subgraph DETAIL["Record Detail Sections (simplified)"]
+    RD --> VS["Vital Signs"]
+    RD --> SF["Symptoms & Findings (collapsible)"]
+    RD --> DX["Diagnosis (collapsible)"]
+    RD --> TP["Treatment Plan (collapsible)"]
+    RD --> FP["Follow-up Plan (collapsible)"]
+    RD --> RM["Recorded Media Card (16:9, detail.png)"]
+  end
+
+

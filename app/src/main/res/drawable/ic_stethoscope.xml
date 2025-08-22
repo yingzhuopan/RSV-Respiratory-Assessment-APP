@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Earpieces and tubing -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M8,3a1,1 0 0,1 1,1v5a3,3 0 0,0 6,0V4a1,1 0 1,1 2,0v5a5,5 0 0,1 -10,0V4a1,1 0 0,1 1,-1z"/>
+    <!-- Chest piece circle -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M18,14a2,2 0 1,1 -4,0a2,2 0 0,1 4,0z"/>
+    <!-- Handle to body (U-shape to bottom) -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M16,16v2a4,4 0 0,1 -4,4h-2a1,1 0 1,1 0,-2h2a2,2 0 0,0 2,-2v-2z"/>
+  </vector>
+

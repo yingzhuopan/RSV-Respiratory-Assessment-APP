@@ -1,0 +1,34 @@
+%%{init: {'theme':'base','themeVariables':{ 'primaryColor':'#f1f5f9','primaryBorderColor':'#334155','primaryTextColor':'#0f172a','lineColor':'#334155','tertiaryColor':'#e2e8f0','noteBkgColor':'#e2e8f0','noteTextColor':'#0f172a'}}}%%
+graph TD
+  A["User taps Full Report in Results"] --> B["Launch background task (Dispatchers.Default)"]
+  B --> C["computeMotionSeries(ctx, uri)"]
+  subgraph SERIES["Compute Motion Series"]
+    C --> C1["Decode frames (MediaExtractor/MediaCodec)"]
+    C1 --> C2["Downscale keep aspect (longSide≈160)"]
+    C2 --> C3["To Luma (0.299R+0.587G+0.114B)"]
+    C3 --> C4["Abs diff with prev frame → mean"]
+    C4 --> C5["EMA smoothing (alpha≈0.5)"]
+    C5 --> C6["Sliding window norm (min/max, limit)"]
+    C6 --> C7["Gain + Gamma (≈0.7) → clamp 0..1"]
+    C7 --> C8["Append value to series; get fps"]
+  end
+  C8 --> D["analyzeBreathing(values, fps)"]
+  subgraph ANALYZE["Peak Detection & BR"]
+    D --> D1["Moving average smoothing (~0.5s)"]
+    D1 --> D2["Dynamic threshold: mean + 0.15·std"]
+    D2 --> D3["Min peak distance (~0.8s)"]
+    D3 --> D4["Find local maxima above threshold → peaks[]"]
+    D4 --> D5["BR = peaks.count * 60 / totalSec"]
+  end
+  D5 --> E["renderMotionChart(ctx, values, w, h, fps, peaks, bpm)"]
+  subgraph RENDER["Render Chart"]
+    E --> E1["Axes + grid + adaptive Y range"]
+    E1 --> E2["Draw curve path"]
+    E2 --> E3["Draw vertical peak markers"]
+    E3 --> E4["Draw BR label (e.g., BR: 28/min)"]
+    E4 --> E5["Return Bitmap"]
+  end
+  E5 --> F["withContext(Main): show dialog, ImageView.setBitmap(bitmap)"]
+  F --> G["User closes dialog (X)"]
+
+
